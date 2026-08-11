@@ -1,16 +1,147 @@
-# React + Vite
+# DevAI — AI-Powered Developer Productivity Platform
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+DevAI is a full-stack AI developer assistant that helps you chat about code, debug errors, review code quality, generate test cases, and generate documentation — all backed by a locally-running LLM (Ollama + Mistral), with persisted history, a usage dashboard, and per-user rate limiting.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **AI Chat** — ask coding questions, get explanations, with full conversation history
+- **AI Debugger** — paste an error + code, get a structured Problem → Why → Where → Fix → Prevention breakdown
+- **Code Reviewer** — scored analysis of bugs, code quality, performance, security, and maintainability
+- **Test Case Generator** — normal/edge/invalid-input test cases plus runnable sample test code
+- **Documentation Generator** — parameter docs, usage examples, and a ready-to-paste README section
+- **Monaco Editor** — VS Code-style code input with syntax highlighting and file upload
+- **Dashboard** — live usage stats and recent activity
+- **JWT Authentication** — secure register/login with bcrypt password hashing
+- **Rate limiting** — configurable daily request limit per user
+- **Persisted history** — every chat and analysis is saved to MongoDB and browsable later
+- **Fully containerized** — one command spins up the entire stack with Docker Compose
 
-## React Compiler
+## Tech stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Frontend:** React (Vite), React Router, Monaco Editor, custom CSS (dark IDE-style theme)
 
-## Expanding the Oxlint configuration
+**Backend:** Node.js, Express, MongoDB, Mongoose, JWT, bcrypt
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+**AI:** Ollama running Mistral locally, behind a modular AI service layer (swappable for OpenAI or another provider without touching route logic)
+
+**Infra:** Docker, Docker Compose
+
+## Architecture
+React (Vite) ── Axios/fetch ── Express ── MongoDB
+│
+AI Service Layer
+│
+Ollama (Mistral)
+## Running with Docker (recommended)
+
+### Prerequisites
+
+- Docker Desktop
+- Ollama installed and running natively on your machine (not containerized), with a model pulled:
+
+```bash
+brew install ollama
+brew services start ollama
+ollama pull mistral
+```
+
+### Setup
+
+1. Clone the repo:
+
+```bash
+git clone https://github.com/Jyotishna03/devai-ai-developer-assistant.git
+cd devai-ai-developer-assistant
+```
+
+2. Create a `.env` file in the project root:
+
+```bash
+echo "JWT_SECRET=your_secret_here" > .env
+```
+
+3. Build and start everything:
+
+```bash
+docker compose up --build
+```
+
+4. Visit `http://localhost:5173`, register an account, and start using DevAI.
+
+To stop everything:
+
+```bash
+docker compose down
+```
+
+To wipe MongoDB data entirely:
+
+```bash
+docker compose down -v
+```
+
+## Running without Docker (manual setup)
+
+### Prerequisites
+
+- Node.js and npm
+- MongoDB running locally
+- Ollama installed, with a model pulled (`ollama pull mistral`)
+
+### Backend
+
+```bash
+cd server
+npm install
+```
+
+Create `server/.env`:
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/devai
+JWT_SECRET=your_secret_here
+```bash
+npm run dev
+```
+
+### Frontend
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Visit `http://localhost:5173`.
+
+## API overview
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Create an account |
+| POST | `/api/auth/login` | Log in, receive a JWT |
+| GET | `/api/auth/me` | Get the current user (protected) |
+| PUT | `/api/auth/profile` | Update profile (protected) |
+| POST | `/api/chat` | Send a chat message (protected, rate-limited) |
+| GET | `/api/chat` | List past conversations (protected) |
+| GET | `/api/chat/:id` | Get a single conversation (protected) |
+| POST | `/api/debug` | Run the AI debugger (protected, rate-limited) |
+| POST | `/api/review` | Run the code reviewer (protected, rate-limited) |
+| POST | `/api/testgen` | Run the test generator (protected, rate-limited) |
+| POST | `/api/docsgen` | Run the docs generator (protected, rate-limited) |
+| GET | `/api/dashboard/stats` | Get usage stats and recent activity (protected) |
+
+## Project structure
+DevAI/
+├── docker-compose.yml
+├── client/ React frontend
+│ ├── Dockerfile
+│ └── src/
+├── server/ Express backend
+│ ├── Dockerfile
+│ ├── models/
+│ ├── routes/
+│ ├── middleware/
+│ └── services/
+## License
+
+MIT

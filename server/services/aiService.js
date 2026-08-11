@@ -1,5 +1,7 @@
+const OLLAMA_HOST = process.env.OLLAMA_HOST || 'http://localhost:11434';
+
 async function callOllama(systemPrompt, userMessage) {
-  const response = await fetch('http://localhost:11434/api/chat', {
+  const response = await fetch(`${OLLAMA_HOST}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
